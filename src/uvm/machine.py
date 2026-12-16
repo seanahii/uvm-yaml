@@ -5,7 +5,17 @@ from uvm.errors import VmError
 from uvm.spec import COMMAND_SIZE, REGISTER_COUNT
 
 DATA_MEMORY_SIZE = 1024
+WORD_BYTES = 4
 WORD_MASK = 0xFFFFFFFF
+
+
+def bswap(value):
+    """Меняет порядок байтов 32-битного слова на обратный.
+
+    Например, ``0x00123456`` превращается в ``0x56341200``.
+    """
+    raw = (value & WORD_MASK).to_bytes(WORD_BYTES, "little")
+    return int.from_bytes(raw, "big")
 
 
 class Machine:
@@ -25,6 +35,7 @@ class Machine:
             "load": self.exec_load,
             "read": self.exec_read,
             "write": self.exec_write,
+            "bswap": self.exec_bswap,
         }
 
     def run(self):
@@ -73,6 +84,12 @@ class Machine:
         """Запись в память: ``mem[reg[C]] = reg[B]``."""
         address = self.registers[fields["C"]]
         self.store_word(address, self.registers[fields["B"]])
+
+    def exec_bswap(self, fields):
+        """``mem[reg[D]] = bswap(mem[reg[C] + B])``, B - смещение."""
+        source = self.registers[fields["C"]] + fields["B"]
+        target = self.registers[fields["D"]]
+        self.store_word(target, bswap(self.load_word(source)))
 
 
 def run_program(code, data_size=DATA_MEMORY_SIZE):

@@ -1,0 +1,36 @@
+# Этап 4. Проверка команды bswap().
+# Исходные слова кладутся в mem[0..3], результаты - в mem[4..7].
+# bswap(mem[reg[base] + offset]) записывается в mem[reg[dest]].
+
+# 1. Исходные данные: r1 = значение, r2 = адрес.
+- load: {reg: 1, value: 0x123456}
+- load: {reg: 2, value: 0}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0xFF}
+- load: {reg: 2, value: 1}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x7F0001}
+- load: {reg: 2, value: 2}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0}
+- load: {reg: 2, value: 3}
+- write: {from: 1, addr: 2}
+
+# 2. r5 = 0 - база исходных данных, смещение задаёт элемент.
+- load: {reg: 5, value: 0}
+
+# mem[4] = bswap(0x00123456) = 0x56341200 = 1446253056
+- load: {reg: 6, value: 4}
+- bswap: {offset: 0, base: 5, dest: 6}
+
+# mem[5] = bswap(0x000000FF) = 0xFF000000 = 4278190080
+- load: {reg: 6, value: 5}
+- bswap: {offset: 1, base: 5, dest: 6}
+
+# mem[6] = bswap(0x007F0001) = 0x01007F00 = 16809728
+- load: {reg: 6, value: 6}
+- bswap: {offset: 2, base: 5, dest: 6}
+
+# mem[7] = bswap(0) = 0
+- load: {reg: 6, value: 7}
+- bswap: {offset: 3, base: 5, dest: 6}

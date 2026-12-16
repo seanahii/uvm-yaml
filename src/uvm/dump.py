@@ -24,13 +24,20 @@ def parse_range(text, memory_size):
 
 
 def build_dump(data, addresses):
-    """Строит XML-дерево ``<memory>`` с ячейками из ``addresses``."""
+    """Строит XML-дерево ``<memory>`` с ячейками из ``addresses``.
+
+    Значение ячейки записано в тексте элемента в десятичном виде
+    и продублировано в атрибуте ``hex``.
+    """
     root = ET.Element(
         "memory", start=str(addresses.start), end=str(addresses.stop),
     )
     for address in addresses:
-        cell = ET.SubElement(root, "cell", address=str(address))
-        cell.text = str(data[address])
+        value = data[address]
+        cell = ET.SubElement(
+            root, "cell", address=str(address), hex=f"0x{value:08X}",
+        )
+        cell.text = str(value)
     ET.indent(root)
     return ET.ElementTree(root)
 

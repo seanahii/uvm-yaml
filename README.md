@@ -93,6 +93,11 @@ python3 src/vm.py <program.bin> <dump.xml> <START:END>
 * цикл интерпретации: чтение 4 байт по счётчику команд →
   декодирование в промежуточное представление → выполнение.
 
+Команда `bswap` берёт 32-битное слово из памяти и меняет порядок
+его байтов на обратный: `0x00123456` → `0x56341200`. Адрес операнда —
+сумма регистра `base` и смещения `offset` (0…127), адрес результата —
+значение регистра `dest`.
+
 Обращение за пределы памяти данных или неизвестный код операции —
 ошибка выполнения.
 
@@ -101,8 +106,8 @@ python3 src/vm.py <program.bin> <dump.xml> <START:END>
 ```xml
 <?xml version='1.0' encoding='utf-8'?>
 <memory start="0" end="2">
-  <cell address="0">11</cell>
-  <cell address="1">22</cell>
+  <cell address="0" hex="0x0000000B">11</cell>
+  <cell address="1" hex="0x00000016">22</cell>
 </memory>
 ```
 
@@ -113,7 +118,8 @@ python3 src/vm.py <program.bin> <dump.xml> <START:END>
 * `parser.py` — разбор YAML и проверка аргументов;
 * `encoder.py` — перевод команд в 4-байтовый машинный код;
 * `decoder.py` — обратный перевод машинного кода в команды;
-* `machine.py` — модель памяти, регистров и цикл интерпретации;
+* `machine.py` — модель памяти, регистров, цикл интерпретации
+  и АЛУ (`bswap`);
 * `dump.py` — диапазон адресов и XML-дамп;
 * `errors.py` — исключения `AsmError`, `VmError`.
 
@@ -125,6 +131,7 @@ make install      # установка PyYAML
 make test         # unit-тесты (или ./run.sh test)
 make spec         # тесты из спецификации в режиме --test
 make copy         # копирование массива и его дамп
+make bswap        # тестовая программа для bswap()
 make clean        # удалить каталог build/
 ```
 
@@ -154,3 +161,19 @@ $ ./run.sh vm build/copy.bin build/copy.xml 0:14
 
 В дампе ячейки 0–5 и 8–13 содержат одинаковые значения
 `11, 22, 333, 4444, 55555, 666666`.
+
+Проверка `bswap()` (`examples/bswap_test.yaml`): исходные слова
+в `mem[0..3]`, результаты в `mem[4..7]`.
+
+```
+$ ./run.sh asm examples/bswap_test.yaml build/bswap.bin
+Размер двоичного файла: 84 байт
+$ ./run.sh vm build/bswap.bin build/bswap.xml 0:8
+```
+
+| Адрес | Исходное | Адрес | `bswap` |
+|---|---|---|---|
+| 0 | `0x00123456` | 4 | `0x56341200` |
+| 1 | `0x000000FF` | 5 | `0xFF000000` |
+| 2 | `0x007F0001` | 6 | `0x01007F00` |
+| 3 | `0x00000000` | 7 | `0x00000000` |
