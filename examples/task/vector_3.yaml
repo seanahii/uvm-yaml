@@ -1,0 +1,44 @@
+# Этап 5. Тестовая задача, пример 3: ноль, старший бит константы, палиндромы.
+# Поэлементный bswap() над вектором длины 7, результат -
+# в новый вектор: mem[520..526] = bswap(mem[500..506]).
+
+# 1. Исходный вектор mem[500..506]: r1 = значение, r2 = адрес.
+- load: {reg: 1, value: 0x000000}
+- load: {reg: 2, value: 500}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x400000}
+- load: {reg: 2, value: 501}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x112233}
+- load: {reg: 2, value: 502}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x00ABCD}
+- load: {reg: 2, value: 503}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x7A7A7A}
+- load: {reg: 2, value: 504}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x000100}
+- load: {reg: 2, value: 505}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x5F0E1D}
+- load: {reg: 2, value: 506}
+- write: {from: 1, addr: 2}
+
+# 2. r3 = 500 - база исходного вектора, offset - номер элемента,
+#    r4 - адрес элемента нового вектора.
+- load: {reg: 3, value: 500}
+- load: {reg: 4, value: 520}
+- bswap: {offset: 0, base: 3, dest: 4}  # 0x00000000
+- load: {reg: 4, value: 521}
+- bswap: {offset: 1, base: 3, dest: 4}  # 0x00004000
+- load: {reg: 4, value: 522}
+- bswap: {offset: 2, base: 3, dest: 4}  # 0x33221100
+- load: {reg: 4, value: 523}
+- bswap: {offset: 3, base: 3, dest: 4}  # 0xCDAB0000
+- load: {reg: 4, value: 524}
+- bswap: {offset: 4, base: 3, dest: 4}  # 0x7A7A7A00
+- load: {reg: 4, value: 525}
+- bswap: {offset: 5, base: 3, dest: 4}  # 0x00010000
+- load: {reg: 4, value: 526}
+- bswap: {offset: 6, base: 3, dest: 4}  # 0x1D0E5F00

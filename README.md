@@ -123,6 +123,19 @@ python3 src/vm.py <program.bin> <dump.xml> <START:END>
 * `dump.py` — диапазон адресов и XML-дамп;
 * `errors.py` — исключения `AsmError`, `VmError`.
 
+## Структура репозитория
+
+```
+src/asm.py, src/vm.py   CLI ассемблера и интерпретатора
+src/uvm/                пакет с реализацией УВМ
+tests/                  unit-тесты (unittest)
+examples/               программы на YAML-ассемблере
+examples/task/          три примера тестовой задачи
+run.sh, Makefile        запуск
+```
+
+Результаты (`build/`, `*.bin`, `*.xml`) в репозиторий не попадают.
+
 ## Сборка и тесты
 
 ```sh
@@ -132,6 +145,8 @@ make test         # unit-тесты (или ./run.sh test)
 make spec         # тесты из спецификации в режиме --test
 make copy         # копирование массива и его дамп
 make bswap        # тестовая программа для bswap()
+make task         # три программы тестовой задачи
+make demo         # всё сразу (или ./run.sh demo)
 make clean        # удалить каталог build/
 ```
 
@@ -177,3 +192,41 @@ $ ./run.sh vm build/bswap.bin build/bswap.xml 0:8
 | 1 | `0x000000FF` | 5 | `0xFF000000` |
 | 2 | `0x007F0001` | 6 | `0x01007F00` |
 | 3 | `0x00000000` | 7 | `0x00000000` |
+
+### Тестовая задача
+
+Поэлементный `bswap()` над вектором длины 7, результат записывается
+в новый вектор. Программа заполняет исходный вектор, загружает его
+базовый адрес в `r3` и для каждого элемента `i` выполняет
+`bswap {offset: i, base: 3, dest: 4}`, где `r4` — адрес `i`-го
+элемента нового вектора.
+
+| Пример | Исходный вектор | Новый вектор | Данные |
+|---|---|---|---|
+| `examples/task/vector_1.yaml` | `mem[0..6]` | `mem[8..14]` | разные байтовые шаблоны |
+| `examples/task/vector_2.yaml` | `mem[100..106]` | `mem[107..113]` | числа 1…7 |
+| `examples/task/vector_3.yaml` | `mem[500..506]` | `mem[520..526]` | ноль, `0x400000`, повторы |
+
+```
+$ ./run.sh asm examples/task/vector_1.yaml build/vector_1.bin
+Размер двоичного файла: 144 байт
+$ ./run.sh vm build/vector_1.bin build/vector_1.xml 0:15
+Выполнено команд: 36
+Дамп 0:15 сохранён в build/vector_1.xml
+```
+
+Фрагмент дампа `build/vector_1.xml`:
+
+```xml
+<cell address="0" hex="0x00010203">66051</cell>
+...
+<cell address="6" hex="0x00654321">6636321</cell>
+<cell address="7" hex="0x00000000">0</cell>
+<cell address="8" hex="0x03020100">50462976</cell>
+...
+<cell address="14" hex="0x21436500">558064896</cell>
+```
+
+Каждая ячейка `mem[8 + i]` — это `mem[i]` с обратным порядком байтов.
+Тест `tests/test_task.py` проверяет это для всех трёх примеров
+и то, что остальная память не изменилась.

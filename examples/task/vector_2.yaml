@@ -1,0 +1,44 @@
+# Этап 5. Тестовая задача, пример 2: малые числа, новый вектор сразу за исходным.
+# Поэлементный bswap() над вектором длины 7, результат -
+# в новый вектор: mem[107..113] = bswap(mem[100..106]).
+
+# 1. Исходный вектор mem[100..106]: r1 = значение, r2 = адрес.
+- load: {reg: 1, value: 0x000001}
+- load: {reg: 2, value: 100}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x000002}
+- load: {reg: 2, value: 101}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x000003}
+- load: {reg: 2, value: 102}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x000004}
+- load: {reg: 2, value: 103}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x000005}
+- load: {reg: 2, value: 104}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x000006}
+- load: {reg: 2, value: 105}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x000007}
+- load: {reg: 2, value: 106}
+- write: {from: 1, addr: 2}
+
+# 2. r3 = 100 - база исходного вектора, offset - номер элемента,
+#    r4 - адрес элемента нового вектора.
+- load: {reg: 3, value: 100}
+- load: {reg: 4, value: 107}
+- bswap: {offset: 0, base: 3, dest: 4}  # 0x01000000
+- load: {reg: 4, value: 108}
+- bswap: {offset: 1, base: 3, dest: 4}  # 0x02000000
+- load: {reg: 4, value: 109}
+- bswap: {offset: 2, base: 3, dest: 4}  # 0x03000000
+- load: {reg: 4, value: 110}
+- bswap: {offset: 3, base: 3, dest: 4}  # 0x04000000
+- load: {reg: 4, value: 111}
+- bswap: {offset: 4, base: 3, dest: 4}  # 0x05000000
+- load: {reg: 4, value: 112}
+- bswap: {offset: 5, base: 3, dest: 4}  # 0x06000000
+- load: {reg: 4, value: 113}
+- bswap: {offset: 6, base: 3, dest: 4}  # 0x07000000

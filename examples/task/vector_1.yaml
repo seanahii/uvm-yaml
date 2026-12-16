@@ -1,0 +1,44 @@
+# Этап 5. Тестовая задача, пример 1: разные байтовые шаблоны.
+# Поэлементный bswap() над вектором длины 7, результат -
+# в новый вектор: mem[8..14] = bswap(mem[0..6]).
+
+# 1. Исходный вектор mem[0..6]: r1 = значение, r2 = адрес.
+- load: {reg: 1, value: 0x010203}
+- load: {reg: 2, value: 0}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x0A0B0C}
+- load: {reg: 2, value: 1}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x123456}
+- load: {reg: 2, value: 2}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x7FFFFF}
+- load: {reg: 2, value: 3}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x000001}
+- load: {reg: 2, value: 4}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x00FF00}
+- load: {reg: 2, value: 5}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 0x654321}
+- load: {reg: 2, value: 6}
+- write: {from: 1, addr: 2}
+
+# 2. r3 = 0 - база исходного вектора, offset - номер элемента,
+#    r4 - адрес элемента нового вектора.
+- load: {reg: 3, value: 0}
+- load: {reg: 4, value: 8}
+- bswap: {offset: 0, base: 3, dest: 4}  # 0x03020100
+- load: {reg: 4, value: 9}
+- bswap: {offset: 1, base: 3, dest: 4}  # 0x0C0B0A00
+- load: {reg: 4, value: 10}
+- bswap: {offset: 2, base: 3, dest: 4}  # 0x56341200
+- load: {reg: 4, value: 11}
+- bswap: {offset: 3, base: 3, dest: 4}  # 0xFFFF7F00
+- load: {reg: 4, value: 12}
+- bswap: {offset: 4, base: 3, dest: 4}  # 0x01000000
+- load: {reg: 4, value: 13}
+- bswap: {offset: 5, base: 3, dest: 4}  # 0x00FF0000
+- load: {reg: 4, value: 14}
+- bswap: {offset: 6, base: 3, dest: 4}  # 0x21436500
