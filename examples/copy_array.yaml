@@ -1,0 +1,49 @@
+# Этап 3. Копирование массива из 6 элементов:
+# mem[0..5] -> mem[8..13].
+# Переходов в УВМ нет, поэтому цикл развёрнут.
+
+# 1. Заполнение исходного массива: r1 = значение, r2 = адрес.
+- load: {reg: 1, value: 11}
+- load: {reg: 2, value: 0}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 22}
+- load: {reg: 2, value: 1}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 333}
+- load: {reg: 2, value: 2}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 4444}
+- load: {reg: 2, value: 3}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 55555}
+- load: {reg: 2, value: 4}
+- write: {from: 1, addr: 2}
+- load: {reg: 1, value: 666666}
+- load: {reg: 2, value: 5}
+- write: {from: 1, addr: 2}
+
+# 2. Копирование: r3 = mem[r2], затем mem[r4] = r3.
+- load: {reg: 2, value: 0}
+- read: {addr: 2, to: 3}
+- load: {reg: 4, value: 8}
+- write: {from: 3, addr: 4}
+- load: {reg: 2, value: 1}
+- read: {addr: 2, to: 3}
+- load: {reg: 4, value: 9}
+- write: {from: 3, addr: 4}
+- load: {reg: 2, value: 2}
+- read: {addr: 2, to: 3}
+- load: {reg: 4, value: 10}
+- write: {from: 3, addr: 4}
+- load: {reg: 2, value: 3}
+- read: {addr: 2, to: 3}
+- load: {reg: 4, value: 11}
+- write: {from: 3, addr: 4}
+- load: {reg: 2, value: 4}
+- read: {addr: 2, to: 3}
+- load: {reg: 4, value: 12}
+- write: {from: 3, addr: 4}
+- load: {reg: 2, value: 5}
+- read: {addr: 2, to: 3}
+- load: {reg: 4, value: 13}
+- write: {from: 3, addr: 4}

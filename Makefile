@@ -2,7 +2,7 @@ PYTHON ?= python3
 RUN = PYTHONPATH=src $(PYTHON)
 BUILD = build
 
-.PHONY: install test spec clean
+.PHONY: install test spec copy clean
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -12,6 +12,11 @@ test:
 
 spec: | $(BUILD)
 	$(RUN) src/asm.py examples/spec_tests.yaml $(BUILD)/spec.bin --test
+
+copy: | $(BUILD)
+	$(RUN) src/asm.py examples/copy_array.yaml $(BUILD)/copy.bin
+	$(RUN) src/vm.py $(BUILD)/copy.bin $(BUILD)/copy.xml 0:14
+	cat $(BUILD)/copy.xml
 
 $(BUILD):
 	mkdir -p $(BUILD)
