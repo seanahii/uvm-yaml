@@ -1,6 +1,6 @@
 """Дамп памяти данных УВМ в формате XML."""
 
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as element_tree
 
 from uvm.errors import VmError
 
@@ -29,17 +29,17 @@ def build_dump(data, addresses):
     Значение ячейки записано в тексте элемента в десятичном виде
     и продублировано в атрибуте ``hex``.
     """
-    root = ET.Element(
+    root = element_tree.Element(
         "memory", start=str(addresses.start), end=str(addresses.stop),
     )
     for address in addresses:
         value = data[address]
-        cell = ET.SubElement(
+        cell = element_tree.SubElement(
             root, "cell", address=str(address), hex=f"0x{value:08X}",
         )
         cell.text = str(value)
-    ET.indent(root)
-    return ET.ElementTree(root)
+    element_tree.indent(root)
+    return element_tree.ElementTree(root)
 
 
 def write_dump(data, addresses, path):

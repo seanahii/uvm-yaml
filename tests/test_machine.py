@@ -4,7 +4,7 @@ import contextlib
 import io
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as element_tree
 from pathlib import Path
 
 import vm
@@ -99,7 +99,7 @@ class DumpTest(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 status = vm.main([str(binary), str(dump), "8:14"])
             self.assertEqual(status, 0)
-            root = ET.parse(dump).getroot()
+            root = element_tree.parse(dump).getroot()
         cells = {
             int(cell.get("address")): int(cell.text)
             for cell in root.iter("cell")
